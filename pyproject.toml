@@ -1,0 +1,120 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ToDoistReceipts"
+dynamic = ["version"]
+description = "A Python application that prints Todoist tasks as physical receipts"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Elijah Dunn"}
+]
+maintainers = [
+    {name = "Elijah Dunn"}
+]
+keywords = ["todoist", "printing", "tasks", "labels", "productivity"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Office/Business",
+    "Topic :: Printing",
+]
+requires-python = ">=3.7"
+dependencies = [
+    "Pillow>=9.0.0",
+    "todoist-api-python>=2.1.3",
+    "qrcode>=7.3",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=6.0",
+    "pytest-cov>=2.0",
+    "flake8>=3.8",
+    "black>=21.0",
+    "mypy>=0.800",
+]
+windows = [
+    "pywin32>=305",
+    "win32printing>=0.1.3",
+]
+linux = [
+    "pycups>=2.0.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/FlamingLasrSwrd/ToDoistReceipts"
+Documentation = "https://github.com/FlamingLasrSwrd/ToDoistReceipts#readme"
+Repository = "https://github.com/FlamingLasrSwrd/ToDoistReceipts"
+"Bug Tracker" = "https://github.com/FlamingLasrSwrd/ToDoistReceipts/issues"
+
+[project.scripts]
+todoist-receipts = "printTodaysTasks:main"
+
+[tool.setuptools]
+packages = ["."]
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.txt"]
+
+[tool.setuptools_scm]
+write_to = "_version.py"
+
+[tool.black]
+line-length = 88
+target-version = ['py37']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".eggs",
+    "*.egg",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=.",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+]

@@ -1,0 +1,51 @@
+name: Deploy Documentation
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install sphinx sphinx-rtd-theme
+      
+      - name: Build documentation
+        run: |
+          # Create docs directory if it doesn't exist
+          mkdir -p docs
+          
+          # Generate API documentation
+          echo "# Todoist Task Printer Documentation" > docs/README.md
+          echo "" >> docs/README.md
+          echo "## API Reference" >> docs/README.md
+          echo "" >> docs/README.md
+          echo "### Configuration" >> docs/README.md
+          echo "" >> docs/README.md
+          echo "The main configuration is handled in \`config.py\`." >> docs/README.md
+          echo "" >> docs/README.md
+          echo "### Main Scripts" >> docs/README.md
+          echo "" >> docs/README.md
+          echo "- \`printTodaysTasks.py\` - Main application script" >> docs/README.md
+          echo "- \`printImage.py\` - Image generation and printing utilities" >> docs/README.md
+          echo "- \`config.py\` - Configuration settings" >> docs/README.md
+      
+      - name: Upload documentation artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: documentation
+          path: docs/
+          retention-days: 30

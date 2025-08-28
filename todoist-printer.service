@@ -1,0 +1,26 @@
+[Unit]
+Description=Todoist Task Printer Service
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ToDoistReceipts
+Group=ToDoistReceipts
+WorkingDirectory=/opt/ToDoistReceipts
+Environment=TODOIST_API_TOKEN=your_todoist_api_token_here
+Environment=PYTHONPATH=/opt/ToDoistReceipts
+ExecStart=/usr/bin/python3 /opt/ToDoistReceipts/printTodaysTasks.py
+StandardOutput=journal
+StandardError=journal
+Restart=no
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ToDoistReceipts/outputs
+
+[Install]
+WantedBy=multi-user.target

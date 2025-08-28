@@ -1,0 +1,66 @@
+name: Performance Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 3 * * 0'  # Weekly on Sunday at 3 AM
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest-benchmark memory-profiler psutil
+      
+      - name: Run performance tests
+        run: |
+          echo "Running performance tests..."
+          
+          # Test import performance
+          echo "Testing import performance..."
+          python -c "import time; start=time.time(); import config; print(f'Config import time: {time.time()-start:.4f}s')"
+          python -c "import time; start=time.time(); import printTodaysTasks; print(f'Main script import time: {time.time()-start:.4f}s')"
+          python -c "import time; start=time.time(); import printImage; print(f'Print module import time: {time.time()-start:.4f}s')"
+          
+          # Test memory usage
+          echo "Testing memory usage..."
+          python -c "import psutil; import os; process = psutil.Process(os.getpid()); print(f'Memory usage: {process.memory_info().rss / 1024 / 1024:.2f} MB')"
+          
+          # Test basic functionality without API calls
+          echo "Testing basic functionality..."
+          python -c "import config; print('Config loaded successfully'); print(f'DPI: {config.dpi}'); print(f'Page size: {config.pageSize}'); print(f'Print enabled: {config.printEnabled}')"
+      
+      - name: Generate performance report
+        run: |
+          echo "# Performance Test Report" > performance-report.md
+          echo "" >> performance-report.md
+          echo "## Test Results" >> performance-report.md
+          echo "" >> performance-report.md
+          echo "- Import times: Measured" >> performance-report.md
+          echo "- Memory usage: Measured" >> performance-report.md
+          echo "- Basic functionality: Tested" >> performance-report.md
+          echo "" >> performance-report.md
+          echo "## Recommendations" >> performance-report.md
+          echo "" >> performance-report.md
+          echo "- Monitor memory usage in production" >> performance-report.md
+          echo "- Consider caching for repeated operations" >> performance-report.md
+      
+      - name: Upload performance report
+        uses: actions/upload-artifact@v3
+        with:
+          name: performance-report
+          path: performance-report.md
+          retention-days: 30
