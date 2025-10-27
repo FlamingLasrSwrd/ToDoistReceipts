@@ -59,7 +59,7 @@ jobs:
           echo "- Consider caching for repeated operations" >> performance-report.md
       
       - name: Upload performance report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v5
         with:
           name: performance-report
           path: performance-report.md
